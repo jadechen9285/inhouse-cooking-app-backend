@@ -1,0 +1,86 @@
+{
+  "project_name": "Inhouse Cooking App",
+  "version": "1.0",
+  "database_schema": {
+    "tables": {
+      "dishes": {
+        "description": "Stores the available menu items.",
+        "columns": [
+          { "name": "id", "type": "Integer", "constraint": "Primary Key", "description": "Unique ID for the dish." },
+          { "name": "name_en", "type": "String", "constraint": "None", "description": "English name (e.g., 'Tomato & Egg Stir-fry')." },
+          { "name": "name_zh", "type": "String", "constraint": "None", "description": "Chinese name (e.g., '番茄炒蛋')." },
+          { "name": "image_url", "type": "String", "constraint": "None", "description": "Path to a local image or generic placeholder." },
+          { "name": "tags", "type": "String", "constraint": "None", "description": "Comma-separated tags (e.g., '微辣, 快手菜')." },
+          { "name": "is_active", "type": "Boolean", "constraint": "Default: True", "description": "Set to False to hide from the mobile app menu." }
+        ]
+      },
+      "orders": {
+        "description": "Stores meal orders placed via the mobile app.",
+        "columns": [
+          { "name": "id", "type": "Integer", "constraint": "Primary Key", "description": "Unique ID for the order." },
+          { "name": "meal_type", "type": "String", "constraint": "None", "description": "String value: '午餐' (Lunch) or '晚餐' (Dinner)." },
+          { "name": "status", "type": "String", "constraint": "Default: 'Pending'", "description": "String value: 'Pending' (待做) or 'Completed' (已完成)." },
+          { "name": "created_at", "type": "DateTime", "constraint": "Default: Current Timestamp", "description": "Timestamp of when the order was placed." }
+        ]
+      },
+      "order_items": {
+        "description": "Junction table linking multiple dishes to a single order.",
+        "columns": [
+          { "name": "order_id", "type": "Integer", "constraint": "Foreign Key", "description": "Links to orders.id." },
+          { "name": "dish_id", "type": "Integer", "constraint": "Foreign Key", "description": "Links to dishes.id." }
+        ]
+      }
+    }
+  },
+  "api_endpoints": {
+    "dishes": [
+      {
+        "method": "GET",
+        "route": "/api/dishes",
+        "request_payload": null,
+        "response": "List of dish objects where is_active is true.",
+        "description": "Returns the active menu for the mobile app."
+      },
+      {
+        "method": "POST",
+        "route": "/api/dishes",
+        "request_payload": {
+          "name_en": "String",
+          "name_zh": "String",
+          "image_url": "String",
+          "tags": "String"
+        },
+        "response": "The created dish object.",
+        "description": "Adds a new dish to the database via admin view."
+      }
+    ],
+    "orders": [
+      {
+        "method": "POST",
+        "route": "/api/orders",
+        "request_payload": {
+          "meal_type": "String",
+          "dish_ids": ["Integer"]
+        },
+        "response": "The created order object with linked dishes.",
+        "description": "Mobile app submits this when sending an order."
+      },
+      {
+        "method": "GET",
+        "route": "/api/orders",
+        "request_payload": null,
+        "response": "List of order objects with their associated dishes.",
+        "description": "Fetches the queue for the kitchen view."
+      },
+      {
+        "method": "PATCH",
+        "route": "/api/orders/{id}",
+        "request_payload": {
+          "status": "String"
+        },
+        "response": "The updated order object.",
+        "description": "Updates order status to 'Completed' (已完成)."
+      }
+    ]
+  }
+}
