@@ -12,3 +12,6 @@ wheels/
 # notebooks
 notebooks
 *.ipynb 
+
+# ignore database files
+*.db
