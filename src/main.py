@@ -1,15 +1,26 @@
-from fastapi import FastAPI, HTTPException, Depends
+from typing import List  # noqa: UP035
+
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from typing import List
 
 import src.models
 import src.schemas
-from src.database import SessionLocal, engine, Base
+from src.database import Base, SessionLocal, engine
 
 ## Automatically create the database tables based on the models defined in src/models.py
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Inhouse Cooking App API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Allow all origins for development; adjust in production
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
 
 ## db helper function to get a new database session for each request
 def get_db():

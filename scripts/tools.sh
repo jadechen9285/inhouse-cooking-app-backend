@@ -1,0 +1,2 @@
+uv run uvicorn src.main:app --reload # run the uvicorn server with hot reload for development
+uv run uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload # run the uvicorn server on all interfaces with hot reload for development
